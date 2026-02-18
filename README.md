@@ -247,3 +247,57 @@ SELECT COUNT(*) FROM enrollments;
 - TS-11: update enrollment.
 - TS-12: delete enrollment (hard delete).
 - TS-13: export CSV seluruh dataset sesuai query/filter.
+
+## 12) Deploy Gratis Tanpa Kartu (Vercel + Neon)
+
+### 12.1 Arsitektur Deploy
+
+- Frontend React di Vercel (project terpisah dari folder `frontend/`).
+- Backend Express di Vercel Functions (project terpisah dari folder `backend/`).
+- Database PostgreSQL di Neon.
+
+### 12.2 Deploy Backend ke Vercel (Tanpa Render)
+
+1. Push repository ke GitHub.
+2. Di Vercel, klik **Add New -> Project**.
+3. Pilih repository ini.
+4. Pada **Root Directory**, isi: `backend`.
+5. Framework preset: `Other`.
+6. Tambahkan Environment Variables backend:
+	- `DATABASE_URL` = connection string Neon utuh
+	- `CORS_ORIGIN` = URL frontend Vercel Anda
+	- `DB_SSL` = `true` (opsional jika pakai `DATABASE_URL`)
+7. Deploy.
+
+Backend sudah siap serverless lewat file:
+- `backend/api/[...all].js`
+- `backend/src/app.js`
+
+Contoh endpoint online backend:
+- `https://nama-backend.vercel.app/api/health`
+
+### 12.3 Migration pada Neon
+
+Migration dijalankan dari lokal ke Neon:
+
+1. Set `.env` backend menggunakan `DATABASE_URL` Neon.
+2. Jalankan:
+
+```bash
+cd backend
+npm run migrate
+```
+
+### 12.4 Deploy Frontend ke Vercel
+
+1. Tambah project baru lagi di Vercel dari repo yang sama.
+2. Set **Root Directory**: `frontend`.
+3. Tambahkan env frontend:
+	- `VITE_API_BASE_URL` = URL backend Vercel (contoh: `https://nama-backend.vercel.app`)
+4. Deploy.
+
+### 12.5 Catatan Batasan Free Serverless
+
+- Fitur list/filter/search/pagination cocok untuk demo online gratis.
+- Export CSV sangat besar (jutaan baris) berisiko timeout pada serverless free tier.
+- Untuk bukti TS-13 skala penuh, jalankan export dari lokal lalu lampirkan bukti hasil di dokumentasi (durasi dan jumlah baris file).
